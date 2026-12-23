@@ -1,0 +1,48 @@
+# Keystone
+
+Real-time pitch correction VST3 for vocals. Path-traced UI (Blender Cycles).
+
+![Keystone](docs/screenshot.jpg)
+
+## Latency
+
+LIVE reports 0 samples to the DAW. Real delay, measured at 48 kHz:
+
+| Sound | Delay |
+|---|---|
+| Consonants, breath, anything not being bent | 1 sample (0.02 ms) |
+| Sung note being tuned, 110 Hz | about 5 ms on average |
+| Sung note being tuned, 220 Hz | about 2.4 ms on average |
+| Sung note being tuned, 520 Hz and up | under 1 ms on average |
+| Consonants with TRANSPOSE | up to 5 ms (up), 8.5 ms (-5), 14 ms (-12) |
+
+STUDIO (LIVE off) reports 25 ms and uses it to follow moving pitch more closely.
+
+## Controls
+- KEY, SCALE: click to pick, wheel to step. Relative keys are shown beside major and minor.
+- Meter: the note being sung, how many cents off it is (needle), where the tuned voice lands (blue dot).
+- RETUNE: fast is the hard-tuned sound; slow keeps movement while the note's centre still lands quickly.
+- HUMANIZE: low snaps to notes, high keeps slides and lets long notes move.
+- LIVE, FORMANT (keeps the voice's character on big shifts), MIDI (held keys choose the note).
+- LINK: every linked instance in the project shares KEY, SCALE and custom notes.
+- SETTINGS: note keys (custom scale), flex, keep vibrato, amount, A4, voice range, transpose, throat,
+  mix, two harmony voices, output.
+- Knobs: drag up/down, Shift = fine, double-click = default. Drag the window corner to resize.
+- Right-click any control: the DAW's own menu.
+
+## Build
+    python ui/gen_layout.py
+    blender -b -P ui/render.py -- <abs path>/ui/raw
+    python ui/post.py ui/raw assets
+    cmake -S . -B build -G "Visual Studio 18 2026" -A x64
+    cmake --build build --config Release --target Keystone_VST3 KeystoneTest
+    bash tools/check.sh
+
+Copy `build/Keystone_artefacts/Release/VST3/Keystone.vst3` to `C:\Program Files\Common Files\VST3`.
+
+Rendered art is committed in `assets/`, so Blender is only needed to change the look. Point CMake at
+your JUCE 9 checkout with `-DJUCE_DIR=<path>` (default `../MetaTune/third_party/JUCE`). The pitch
+engine is `src/Tuner.h` and does not use JUCE.
+
+JUCE is not included. It is dual-licensed (AGPLv3 or commercial), which applies to any distributed
+build of this plugin.
