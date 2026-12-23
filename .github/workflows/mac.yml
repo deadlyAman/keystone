@@ -56,7 +56,7 @@ jobs:
           cp -R "$AU" root/Library/Audio/Plug-Ins/Components/
           # install where the DAWs look, even if another copy of the plugin exists elsewhere
           pkgbuild --analyze --root root parts.plist
-          for i in 0 1; do /usr/libexec/PlistBuddy -c "Set :$i:BundleIsRelocatable false" parts.plist; done
+          for i in 0 1; do /usr/libexec/PlistBuddy -c "Set :$i:BundleIsRelocatable false" parts.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :$i:BundleIsRelocatable bool false" parts.plist; done
           pkgbuild --root root --component-plist parts.plist --install-location / \
                    --identifier com.deadlyaman.$(echo $NAME | tr A-Z a-z) --version "$VERSION" \
                    "dist/$NAME-$VERSION-macOS.pkg"

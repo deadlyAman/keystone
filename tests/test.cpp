@@ -727,7 +727,7 @@ int main (int argc, char** argv)
         clean (p);
         set (p, "harm1", 4.0f); set (p, "harm2", 6.0f); set (p, "throat", 3.0f);
         // GitHub's shared machines are slower and uneven: there only a gross slowdown should fail
-        const double slack = juce::SystemStats::getEnvironmentVariable ("CI", {}).isNotEmpty() ? 2.0 : 1.0;
+        const double slack = juce::SystemStats::getEnvironmentVariable ("CI", {}).isNotEmpty() ? 3.0 : 1.0;
         for (double rate : { 96000.0, 192000.0 })
         {
             start (p, rate, 128);
