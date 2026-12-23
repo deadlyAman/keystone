@@ -1,0 +1,30 @@
+name: Release
+
+# Puts the files of a passed Windows or macOS run on an existing release.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Id of a passed build run
+        required: true
+      tag:
+        description: Release to attach to, e.g. v1.1.0
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.run }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - run: |
+          test "$(gh run view "$RUN" --json conclusion --jq .conclusion)" = success
+          gh run download "$RUN" --pattern '*-Windows' --pattern '*-macOS' --dir files
+          find files -type f -print -exec gh release upload "$TAG" {} +
