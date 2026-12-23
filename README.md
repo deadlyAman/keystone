@@ -18,6 +18,13 @@ LIVE reports 0 samples to the DAW. Real delay, measured at 48 kHz:
 
 STUDIO (LIVE off) reports 25 ms and uses it to follow moving pitch more closely.
 
+## Windows
+
+64-bit, VST3. Built and checked by GitHub Actions: open the latest **Windows** run under Actions and
+download `Keystone-Windows`. Run `Keystone-x.y.z-Setup.exe`, or unzip `Keystone.vst3` into
+`C:\Program Files\Common Files\VST3`. The installer is not code-signed, so SmartScreen may warn:
+**More info**, then **Run anyway**. Then rescan plugins in your DAW.
+
 ## macOS
 
 Universal build (Apple Silicon and Intel), macOS 11 or newer, AU and VST3. Built and checked by
