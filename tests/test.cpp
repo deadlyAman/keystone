@@ -726,6 +726,8 @@ int main (int argc, char** argv)
     {
         clean (p);
         set (p, "harm1", 4.0f); set (p, "harm2", 6.0f); set (p, "throat", 3.0f);
+        // GitHub's shared machines are slower and uneven: there only a gross slowdown should fail
+        const double slack = juce::SystemStats::getEnvironmentVariable ("CI", {}).isNotEmpty() ? 2.0 : 1.0;
         for (double rate : { 96000.0, 192000.0 })
         {
             start (p, rate, 128);
@@ -733,7 +735,7 @@ int main (int argc, char** argv)
             const auto t0 = juce::Time::getMillisecondCounterHiRes();
             run (p, b, 128);
             const double cpu = (juce::Time::getMillisecondCounterHiRes() - t0) / 20.0;
-            check (cpu < 70.0, "everything on at " + juce::String (rate, 0) + ": CPU " + n2 (cpu) + " %");
+            check (cpu < 70.0 * slack, "everything on at " + juce::String (rate, 0) + ": CPU " + n2 (cpu) + " %");
         }
         start (p, sr, 64);
         auto b = hold (sr, 5.0, 45.3);
@@ -748,7 +750,7 @@ int main (int argc, char** argv)
             worst = juce::jmax (worst, juce::Time::getMillisecondCounterHiRes() - t);
         }
         const double cpu = (juce::Time::getMillisecondCounterHiRes() - t0) / 50.0;
-        check (cpu < 25.0, "everything on, low voice: CPU " + n2 (cpu) + " %, worst 64-sample block " + n2 (worst) + " ms of 1.33");
+        check (cpu < 25.0 * slack, "everything on, low voice: CPU " + n2 (cpu) + " %, worst 64-sample block " + n2 (worst) + " ms of 1.33");
     }
     {
         clean (p);

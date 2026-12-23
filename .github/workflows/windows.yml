@@ -43,7 +43,7 @@ jobs:
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
           New-Item -ItemType Directory -Force dist | Out-Null
-          & $iscc "/DVer=$version" "installer\$($env:NAME.ToLower()).iss"
+          & $iscc "/DAppVer=$version" "installer\$($env:NAME.ToLower()).iss"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Compress-Archive "build\$($env:NAME)_artefacts\Release\VST3\$($env:NAME).vst3" "dist\$($env:NAME)-$version-VST3-win64.zip"
 

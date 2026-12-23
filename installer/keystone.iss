@@ -1,12 +1,12 @@
 ; Windows installer for Keystone.  Build the Release VST3 first, then:  ISCC installer\keystone.iss
-#ifndef Ver
-  #define Ver "1.1.0"
+#ifndef AppVer
+  #define AppVer "1.1.0"
 #endif
 
 [Setup]
 AppId={{980EF12A-2C9C-4831-BB43-0321E67B635E}
 AppName=Keystone
-AppVersion={#Ver}
+AppVersion={#AppVer}
 AppPublisher=deadlyAman
 DefaultDirName={autocf64}\VST3\Keystone.vst3
 UninstallFilesDir={autopf64}\deadlyAman\Keystone
@@ -17,7 +17,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=commandline
 OutputDir=..\dist
-OutputBaseFilename=Keystone-{#Ver}-Setup
+OutputBaseFilename=Keystone-{#AppVer}-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
