@@ -44,5 +44,10 @@ Rendered art is committed in `assets/`, so Blender is only needed to change the 
 your JUCE 9 checkout with `-DJUCE_DIR=<path>` (default `../MetaTune/third_party/JUCE`). The pitch
 engine is `src/Tuner.h` and does not use JUCE.
 
-JUCE is not included. It is dual-licensed (AGPLv3 or commercial), which applies to any distributed
-build of this plugin.
+## License
+
+Copyright (C) 2026 deadlyAman. Licensed under the [GNU AGPL v3](LICENSE): use, change and share it
+freely, but anything you distribute that is based on it must come with its source under the same
+license. No warranty.
+
+JUCE is not included. It is a separate project, dual-licensed (AGPLv3 or commercial).
