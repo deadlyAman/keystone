@@ -20,15 +20,14 @@ STUDIO (LIVE off) reports 25 ms and uses it to follow moving pitch more closely.
 
 ## Windows
 
-64-bit, VST3. Built and checked by GitHub Actions: open the latest **Windows** run under Actions and
-download `Keystone-Windows`. Run `Keystone-x.y.z-Setup.exe`, or unzip `Keystone.vst3` into
+64-bit, VST3. Download from [Releases](https://github.com/deadlyAman/keystone/releases). Run `Keystone-x.y.z-Setup.exe`, or unzip `Keystone.vst3` into
 `C:\Program Files\Common Files\VST3`. The installer is not code-signed, so SmartScreen may warn:
 **More info**, then **Run anyway**. Then rescan plugins in your DAW.
 
 ## macOS
 
-Universal build (Apple Silicon and Intel), macOS 11 or newer, AU and VST3. Built and checked by
-GitHub Actions: open the latest **macOS** run under Actions and download `Keystone-macOS`.
+Universal build (Apple Silicon and Intel), macOS 11 or newer, AU and VST3. Download from
+[Releases](https://github.com/deadlyAman/keystone/releases).
 
 Run the `.pkg`. The build is not signed with an Apple developer account, so macOS blocks it the first
 time: open System Settings, Privacy & Security, and press **Open Anyway**. Then rescan plugins.
