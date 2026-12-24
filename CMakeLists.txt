@@ -1,4 +1,8 @@
 cmake_minimum_required(VERSION 3.24)
+if(APPLE)   # one download for Apple Silicon and Intel; has to be set before project()
+    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
+endif()
 project(Keystone VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -15,7 +19,8 @@ juce_add_plugin(Keystone
     COMPANY_NAME "deadlyAman"
     PLUGIN_MANUFACTURER_CODE Dlam
     PLUGIN_CODE Kyst
-    FORMATS VST3
+    FORMATS VST3 AU
+    AU_MAIN_TYPE kAudioUnitType_Effect
     PRODUCT_NAME "Keystone"
     VST3_CATEGORIES Fx "Pitch Shift"
     NEEDS_MIDI_INPUT TRUE

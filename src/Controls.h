@@ -18,7 +18,13 @@ inline juce::Image asset (const juce::String& name)
 
 inline juce::Font font (float height, bool bold = false)
 {
+   #if JUCE_MAC
+    // Bahnschrift comes with Windows; macOS has its own cut of the same DIN lettering (bold only)
+    juce::ignoreUnused (bold);
+    return juce::Font (juce::FontOptions ("DIN Alternate", height, juce::Font::bold));
+   #else
     return juce::Font (juce::FontOptions ("Bahnschrift", height, bold ? juce::Font::bold : juce::Font::plain));
+   #endif
 }
 
 inline const juce::Colour blue { 0xff2b9bff }, cyan { 0xff45e6ff }, green { 0xff3ddc84 },

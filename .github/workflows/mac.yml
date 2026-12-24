@@ -1,0 +1,82 @@
+name: macOS
+
+on:
+  push:
+    branches: [main, mac]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  NAME: Keystone
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: juce-framework/JUCE
+          ref: 9.0.4
+          path: JUCE
+
+      - name: Build (Apple Silicon + Intel)
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DJUCE_DIR="$PWD/JUCE"
+          cmake --build build --target ${NAME}_VST3 ${NAME}_AU ${NAME}Test HostCheck
+
+      - name: Checks, Apple Silicon
+        run: |
+          mkdir -p build/shots
+          T=build/${NAME}Test_artefacts/Release/${NAME}Test
+          "$T" all build/shots
+
+      - name: Checks, Intel (Rosetta)
+        run: |
+          softwareupdate --install-rosetta --agree-to-license || true
+          mkdir -p build/shots-intel
+          T=build/${NAME}Test_artefacts/Release/${NAME}Test
+          arch -x86_64 "$T" all build/shots-intel
+
+      - name: Package
+        run: |
+          VERSION=$(grep -m1 '^project(' CMakeLists.txt | awk '{print $3}')
+          OUT=build/${NAME}_artefacts/Release
+          VST3="$OUT/VST3/$NAME.vst3"
+          AU="$OUT/AU/$NAME.component"
+          mkdir -p dist root/Library/Audio/Plug-Ins/VST3 root/Library/Audio/Plug-Ins/Components
+          for b in "$VST3" "$AU"; do
+            codesign --force --deep --sign - "$b"                     # ad hoc: no Apple developer account
+            codesign --verify --deep --strict "$b"
+            lipo -archs "$b/Contents/MacOS/$NAME" | grep x86_64 | grep arm64
+          done
+          cp -R "$VST3" root/Library/Audio/Plug-Ins/VST3/
+          cp -R "$AU" root/Library/Audio/Plug-Ins/Components/
+          # install where the DAWs look, even if another copy of the plugin exists elsewhere
+          pkgbuild --analyze --root root parts.plist
+          for i in 0 1; do /usr/libexec/PlistBuddy -c "Set :$i:BundleIsRelocatable false" parts.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :$i:BundleIsRelocatable bool false" parts.plist; done
+          pkgbuild --root root --component-plist parts.plist --install-location / \
+                   --identifier com.deadlyaman.$(echo $NAME | tr A-Z a-z) --version "$VERSION" \
+                   "dist/$NAME-$VERSION-macOS.pkg"
+          (cd root/Library/Audio/Plug-Ins && zip -qry "$OLDPWD/dist/$NAME-$VERSION-macOS.zip" VST3 Components)
+
+      - name: Install the package and validate
+        run: |
+          sudo installer -pkg dist/*.pkg -target /
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          build/HostCheck_artefacts/Release/HostCheck "/Library/Audio/Plug-Ins/VST3/$NAME.vst3"
+          auval -v aufx Kyst Dlam
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}-macOS
+          path: dist/*
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-mac
+          path: build/shots*

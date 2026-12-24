@@ -1,0 +1,69 @@
+name: Windows
+
+on:
+  push:
+    branches: [main, mac]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  NAME: Keystone
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: juce-framework/JUCE
+          ref: 9.0.4
+          path: JUCE
+
+      - name: Build
+        shell: bash
+        run: |
+          cmake -S . -B build -A x64 -DJUCE_DIR="${GITHUB_WORKSPACE//\\//}/JUCE"
+          cmake --build build --config Release --parallel --target ${NAME}_VST3 ${NAME}Test HostCheck
+
+      - name: Checks
+        shell: bash
+        run: |
+          mkdir -p build/shots
+          T=build/${NAME}Test_artefacts/Release/${NAME}Test.exe
+          "$T" all build/shots
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Select-String -Path CMakeLists.txt -Pattern '^project\(\w+ VERSION ([0-9.]+)').Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & $iscc "/DAppVer=$version" "installer\$($env:NAME.ToLower()).iss"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive "build\$($env:NAME)_artefacts\Release\VST3\$($env:NAME).vst3" "dist\$($env:NAME)-$version-VST3-win64.zip"
+
+      - name: Install with the installer and load it
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\*-Setup.exe
+          $run = Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          if ($run.ExitCode) { throw "installer exit $($run.ExitCode)" }
+          & "build\HostCheck_artefacts\Release\HostCheck.exe" "$env:CommonProgramFiles\VST3\$($env:NAME).vst3"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}-Windows
+          path: dist/*
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-windows
+          path: build/shots

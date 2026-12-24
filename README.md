@@ -18,6 +18,26 @@ LIVE reports 0 samples to the DAW. Real delay, measured at 48 kHz:
 
 STUDIO (LIVE off) reports 25 ms and uses it to follow moving pitch more closely.
 
+## Windows
+
+64-bit, VST3. Built and checked by GitHub Actions: open the latest **Windows** run under Actions and
+download `Keystone-Windows`. Run `Keystone-x.y.z-Setup.exe`, or unzip `Keystone.vst3` into
+`C:\Program Files\Common Files\VST3`. The installer is not code-signed, so SmartScreen may warn:
+**More info**, then **Run anyway**. Then rescan plugins in your DAW.
+
+## macOS
+
+Universal build (Apple Silicon and Intel), macOS 11 or newer, AU and VST3. Built and checked by
+GitHub Actions: open the latest **macOS** run under Actions and download `Keystone-macOS`.
+
+Run the `.pkg`. The build is not signed with an Apple developer account, so macOS blocks it the first
+time: open System Settings, Privacy & Security, and press **Open Anyway**. Then rescan plugins.
+
+The AU loads as a normal audio effect, so the MIDI button does nothing in Logic. Use the VST3 in
+other hosts if you want to pick notes from a keyboard.
+
+These builds pass automated checks, but have not been tried in a DAW on a real Mac.
+
 ## Controls
 - KEY, SCALE: click to pick, wheel to step. Relative keys are shown beside major and minor.
 - Meter: the note being sung, how many cents off it is (needle), where the tuned voice lands (blue dot).
